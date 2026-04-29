@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — IOA Passo Fundo | Heydoc!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ioa-navy: #1a2744;
+    --ioa-navy-mid: #2a3f6f;
+    --ioa-gold: #c9973a;
+    --ioa-gold-light: #f0c96a;
+    --ioa-gold-pale: #fdf3e0;
+    --bg: #f5f4f1;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --text-primary: #1a1a18;
+    --text-secondary: #6b6a65;
+    --text-muted: #9b9a95;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1318;
+      --surface: #1a1f28;
+      --surface2: #222830;
+      --text-primary: #f0ede8;
+      --text-secondary: #9b9a95;
+      --text-muted: #6b6a65;
+      --border: rgba(255,255,255,0.07);
+      --border-strong: rgba(255,255,255,0.13);
+    }
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--ioa-navy);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+  }
+
+  .header-left { display: flex; align-items: center; gap: 14px; }
+
+  .logo-circle {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: var(--ioa-gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 14px; font-weight: 700;
+    color: var(--ioa-navy);
+    letter-spacing: -0.5px;
+    flex-shrink: 0;
+  }
+
+  .header-client { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: #fff; }
+  .header-sub { font-size: 11px; color: rgba(255,255,255,0.45); letter-spacing: 0.8px; text-transform: uppercase; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .header-agency { font-family: var(--font-head); font-size: 12px; font-weight: 700; color: var(--ioa-gold); letter-spacing: 2px; text-transform: uppercase; }
+  .header-period { font-size: 11px; color: rgba(255,255,255,0.4); }
+
+  /* NAV */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-link {
+    display: flex; align-items: center; gap: 6px;
+    padding: 14px 20px;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .nav-link:hover { color: var(--ioa-navy); }
+  .nav-link.active { color: var(--ioa-navy); border-bottom-color: var(--ioa-gold); }
+
+  @media (prefers-color-scheme: dark) {
+    .nav-link:hover, .nav-link.active { color: var(--ioa-gold-light); }
+    .nav-link.active { border-bottom-color: var(--ioa-gold); }
+  }
+
+  /* MAIN */
+  .main { max-width: 1200px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* SECTION */
+  .section { margin-bottom: 36px; scroll-margin-top: 130px; }
+
+  .section-head {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .section-icon {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--ioa-navy);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+  }
+
+  .section-title {
+    font-family: var(--font-head);
+    font-size: 14px; font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ioa-navy);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .section-icon { background: var(--ioa-gold); }
+    .section-title { color: var(--ioa-gold-light); }
+  }
+
+  /* FILTER BAR */
+  .filter-bar {
+    display: flex; flex-wrap: wrap;
+    align-items: center; gap: 8px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: 18px;
+  }
+
+  .filter-label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: transparent;
+    font-size: 12px; font-weight: 500;
+    font-family: var(--font-body);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn:hover { background: var(--surface2); }
+
+  .filter-btn.active {
+    background: var(--ioa-navy);
+    color: #fff;
+    border-color: var(--ioa-navy);
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--ioa-gold);
+  }
+
+  .kpi-card.good::after { background: #2e9e6b; }
+  .kpi-card.warn::after { background: #d47a1a; }
+  .kpi-card.navy::after { background: var(--ioa-navy); }
+
+  .kpi-label {
+    font-size: 10px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: var(--font-head);
+    font-size: 26px; font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* CHARTS GRID */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  @media (max-width: 680px) {
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+  }
+
+  .chart-title {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+  }
+
+  .legend-row {
+    display: flex; flex-wrap: wrap; gap: 14px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: auto;
+  }
+
+  table.camp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  .camp-table th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+    white-space: nowrap;
+  }
+
+  .camp-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    white-space: nowrap;
+  }
+
+  .camp-table tr:last-child td { border-bottom: none; }
+  .camp-table tr:hover td { background: var(--surface2); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  .badge-wpp { background: #d4f0e0; color: #1a6b3e; }
+  .badge-form { background: #dce8fb; color: #1a3d7c; }
+  .badge-dist { background: #f5f0e0; color: #6b5a1a; }
+
+  @media (prefers-color-scheme: dark) {
+    .badge-wpp { background: #0d3d23; color: #6ddba0; }
+    .badge-form { background: #0d2248; color: #7aadec; }
+    .badge-dist { background: #2a2410; color: #c9a83a; }
+  }
+
+  .cpl-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .cpl-bar-bg { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 50px; }
+  .cpl-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* FUNIL */
+  .funil-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+
+  .funil-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .funil-step {
+    display: flex;
+    gap: 18px;
+  }
+
+  .funil-col-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 52px;
+    flex-shrink: 0;
+  }
+
+  .funil-node {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+
+  .funil-line {
+    width: 2px;
+    flex: 1;
+    min-height: 20px;
+    margin: 0 auto;
+    opacity: 0.2;
+  }
+
+  .funil-content {
+    flex: 1;
+    padding: 8px 0 24px;
+  }
+
+  .funil-step-label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+
+  .funil-step-val {
+    font-family: var(--font-head);
+    font-size: 28px; font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+
+  .funil-step-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+  }
+
+  .funil-rate {
+    display: inline-block;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 500;
+  }
+
+  .rate-good { background: #d4f0e0; color: #1a6b3e; }
+  .rate-mid { background: #fef3d0; color: #7a4f00; }
+  .rate-est { background: #e8e8f0; color: #4a4a6a; }
+
+  @media (prefers-color-scheme: dark) {
+    .rate-good { background: #0d3d23; color: #6ddba0; }
+    .rate-mid { background: #3d2a00; color: #f0c96a; }
+    .rate-est { background: #2a2a3d; color: #9090c0; }
+  }
+
+  /* AJUDA */
+  .ajuda-toggle {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s;
+  }
+
+  .ajuda-toggle:hover { background: var(--surface2); }
+
+  .ajuda-toggle-title {
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--ioa-navy);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .ajuda-toggle-title { color: var(--ioa-gold-light); }
+  }
+
+  .ajuda-arrow { font-size: 12px; color: var(--text-muted); transition: transform 0.2s; }
+  .ajuda-arrow.open { transform: rotate(180deg); }
+
+  .ajuda-body {
+    display: none;
+    padding: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+
+  .ajuda-body.open { display: block; }
+
+  .ajuda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .ajuda-card {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+
+  .ajuda-term {
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 700;
+    color: var(--ioa-gold);
+    margin-bottom: 5px;
+  }
+
+  .ajuda-def {
+    font-size: 12px; line-height: 1.55;
+    color: var(--text-secondary);
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .footer span { color: var(--ioa-gold); font-weight: 500; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .header { padding: 0 16px; }
+    .nav { padding: 0 8px; }
+    .main { padding: 20px 12px 40px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .filter-bar { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo-circle">IOA</div>
+    <div>
+      <div class="header-client">IOA Passo Fundo</div>
+      <div class="header-sub">Relatório de Campanhas</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="header-agency">Heydoc!</div>
+    <div class="header-period">01/04/2026 — 29/04/2026</div>
+  </div>
+</header>
+
+<nav class="nav">
+  <a class="nav-link active" href="#visao-geral">Visão Geral</a>
+  <a class="nav-link" href="#campanhas">Campanhas</a>
+  <a class="nav-link" href="#funil">Funil</a>
+  <a class="nav-link" href="#ajuda">Ajuda</a>
+</nav>
+
+<main class="main">
+
+  <!-- VISÃO GERAL -->
+  <section class="section" id="visao-geral">
+    <div class="section-head">
+      <div class="section-icon">📊</div>
+      <div class="section-title">Visão Geral</div>
+    </div>
+
+    <div class="filter-bar">
+      <span class="filter-label">Canal:</span>
+      <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('WhatsApp',this)">WhatsApp</button>
+      <button class="filter-btn" onclick="setFilter('Formulário',this)">Formulário</button>
+      <button class="filter-btn" onclick="setFilter('Distribuição',this)">Distribuição</button>
+      <button class="filter-btn" onclick="setFilter('urgente',this)" style="margin-left:auto;">Cursos urgentes</button>
+    </div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Leads por canal</div>
+        <div class="legend-row" id="legend-canal"></div>
+        <div style="position:relative;width:100%;height:230px;">
+          <canvas id="chartCanal" role="img" aria-label="Gráfico de leads por canal: WhatsApp 102, Formulário 38">WhatsApp: 102 leads. Formulário: 38 leads.</canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">CPL por campanha (R$)</div>
+        <div style="position:relative;width:100%;" id="chartCPLWrap">
+          <canvas id="chartCPL" role="img" aria-label="CPL por campanha em barras horizontais ordenado do menor para o maior"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMPANHAS -->
+  <section class="section" id="campanhas">
+    <div class="section-head">
+      <div class="section-icon">📋</div>
+      <div class="section-title">Campanhas — visão detalhada</div>
+    </div>
+    <div class="table-wrap">
+      <table class="camp-table">
+        <thead>
+          <tr>
+            <th style="min-width:160px;">Campanha</th>
+            <th>Canal</th>
+            <th>Leads</th>
+            <th>Investido</th>
+            <th style="min-width:160px;">CPL</th>
+            <th>Impressões</th>
+            <th>CTR</th>
+            <th>Freq.</th>
+          </tr>
+        </thead>
+        <tbody id="camp-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- FUNIL -->
+  <section class="section" id="funil">
+    <div class="section-head">
+      <div class="section-icon">🎯</div>
+      <div class="section-title">Funil de Aquisição</div>
+    </div>
+    <div class="funil-card">
+      <div class="funil-steps" id="funil-steps"></div>
+    </div>
+  </section>
+
+  <!-- AJUDA -->
+  <section class="section" id="ajuda">
+    <div class="section-head">
+      <div class="section-icon">💡</div>
+      <div class="section-title">Ajuda — glossário</div>
+    </div>
+    <div class="ajuda-toggle" onclick="toggleAjuda()">
+      <span class="ajuda-toggle-title">Entenda os termos e siglas</span>
+      <span class="ajuda-arrow" id="ajuda-arrow">▼</span>
+    </div>
+    <div class="ajuda-body" id="ajuda-body">
+      <div class="ajuda-grid" id="ajuda-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  Dashboard gerado por <span>Heydoc!</span> para IOA Passo Fundo &nbsp;|&nbsp; Período: 01/04/2026 a 29/04/2026
+</footer>
+
+<script>
+const campanhas = [
+  { nome:'HOF', tipo:'Formulário', leads:7, investido:655.35, cpl:93.62, impressoes:32578, ctr:0.451, freq:4.85, urgencia:'urgente' },
+  { nome:'Implantodontia e Prótese', tipo:'Formulário', leads:9, investido:901.27, cpl:100.14, impressoes:52178, ctr:0.489, freq:3.29, urgencia:'normal' },
+  { nome:'Ortodontia', tipo:'Formulário', leads:2, investido:805.65, cpl:402.83, impressoes:53191, ctr:0.451, freq:2.77, urgencia:'medio' },
+  { nome:'Ortopedia Facial', tipo:'Formulário', leads:5, investido:112.47, cpl:22.49, impressoes:4723, ctr:0.466, freq:3.15, urgencia:'normal' },
+  { nome:'Imersão Cirurgia Guiada', tipo:'Formulário', leads:1, investido:209.19, cpl:209.19, impressoes:8348, ctr:0.479, freq:3.22, urgencia:'urgente' },
+  { nome:'Estomatologia', tipo:'Formulário', leads:8, investido:946.39, cpl:118.30, impressoes:54758, ctr:0.380, freq:3.87, urgencia:'medio' },
+  { nome:'Reconhecimento', tipo:'Distribuição', leads:0, investido:149.96, cpl:0, impressoes:134651, ctr:0.002, freq:2.16, urgencia:'normal' },
+  { nome:'HOF', tipo:'WhatsApp', leads:15, investido:816.49, cpl:54.43, impressoes:45605, ctr:0.305, freq:2.19, urgencia:'urgente' },
+  { nome:'Implantodontia e Prótese', tipo:'WhatsApp', leads:14, investido:795.36, cpl:56.81, impressoes:134702, ctr:0.180, freq:2.05, urgencia:'normal' },
+  { nome:'Ortodontia', tipo:'WhatsApp', leads:10, investido:665.72, cpl:66.57, impressoes:92346, ctr:0.245, freq:2.03, urgencia:'medio' },
+  { nome:'Estomatologia', tipo:'WhatsApp', leads:12, investido:680.34, cpl:56.70, impressoes:83692, ctr:0.277, freq:2.13, urgencia:'medio' },
+  { nome:'Ortopedia Facial', tipo:'WhatsApp', leads:10, investido:357.26, cpl:35.73, impressoes:44175, ctr:0.398, freq:2.20, urgencia:'normal' },
+  { nome:'Imersão Cirurgia Guiada', tipo:'WhatsApp', leads:35, investido:768.73, cpl:21.96, impressoes:83847, ctr:0.409, freq:2.01, urgencia:'urgente' },
+  { nome:'Facetas de Resina', tipo:'WhatsApp', leads:6, investido:141.91, cpl:23.65, impressoes:6851, ctr:0.423, freq:2.89, urgencia:'baixo' },
+  { nome:'Facetas de Resina', tipo:'Formulário', leads:6, investido:131.18, cpl:21.86, impressoes:7019, ctr:0.442, freq:3.37, urgencia:'baixo' },
+];
+
+let activeFilter = 'todos';
+let chartCanal, chartCPL;
+
+function filteredData() {
+  if (activeFilter === 'todos') return campanhas;
+  if (activeFilter === 'urgente') return campanhas.filter(c => c.urgencia === 'urgente');
+  return campanhas.filter(c => c.tipo === activeFilter);
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderKPIs();
+  renderTable();
+  renderCharts();
+}
+
+function badgeClass(t) {
+  if (t === 'WhatsApp') return 'badge-wpp';
+  if (t === 'Formulário') return 'badge-form';
+  return 'badge-dist';
+}
+
+function renderKPIs() {
+  const d = filteredData().filter(c => c.tipo !== 'Distribuição');
+  const totalLeads = d.reduce((a, c) => a + c.leads, 0);
+  const totalInvest = filteredData().reduce((a, c) => a + c.investido, 0);
+  const cplMedio = totalLeads > 0 ? totalInvest / totalLeads : 0;
+  const wppLeads = d.filter(c => c.tipo === 'WhatsApp').reduce((a, c) => a + c.leads, 0);
+  const formLeads = d.filter(c => c.tipo === 'Formulário').reduce((a, c) => a + c.leads, 0);
+  const totalImpr = filteredData().reduce((a, c) => a + c.impressoes, 0);
+  const ctrMedia = filteredData().reduce((a, c) => a + (c.ctr * c.impressoes), 0) / Math.max(totalImpr, 1);
+
+  const kpis = [
+    { label: 'Total de leads', val: totalLeads, sub: 'período completo', cls: '' },
+    { label: 'Total investido', val: 'R$' + totalInvest.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), sub: 'Meta Ads', cls: 'navy' },
+    { label: 'CPL médio', val: 'R$' + cplMedio.toFixed(2), sub: 'custo por lead', cls: cplMedio < 60 ? 'good' : 'warn' },
+    { label: 'Leads WhatsApp', val: wppLeads, sub: 'maior canal', cls: 'good' },
+    { label: 'Leads formulário', val: formLeads, sub: 'segundo canal', cls: '' },
+    { label: 'CTR médio', val: (ctrMedia * 100).toFixed(2) + '%', sub: 'cliques / impressões', cls: '' },
+  ];
+
+  document.getElementById('kpi-grid').innerHTML = kpis.map(k => `
+    <div class="kpi-card ${k.cls}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.val}</div>
+      <div class="kpi-sub">${k.sub}</div>
+    </div>`).join('');
+}
+
+function renderTable() {
+  const d = filteredData();
+  const maxCPL = Math.max(...d.filter(c => c.cpl > 0).map(c => c.cpl), 1);
+  document.getElementById('camp-tbody').innerHTML = d.map(c => {
+    const barW = c.cpl > 0 ? Math.round((c.cpl / maxCPL) * 100) : 0;
+    const barColor = c.cpl < 50 ? '#2e9e6b' : c.cpl < 120 ? '#c9973a' : '#c94a3a';
+    return `<tr>
+      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;" title="${c.nome}">${c.nome}</td>
+      <td><span class="badge ${badgeClass(c.tipo)}">${c.tipo === 'WhatsApp' ? 'WPP' : c.tipo === 'Formulário' ? 'Form' : 'Dist'}</span></td>
+      <td>${c.leads}</td>
+      <td>R$${c.investido.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      <td>
+        <div class="cpl-bar-wrap">
+          <span style="min-width:50px;font-size:11px;">${c.cpl > 0 ? 'R$' + c.cpl.toFixed(0) : '—'}</span>
+          <div class="cpl-bar-bg"><div class="cpl-bar-fill" style="width:${barW}%;background:${barColor};"></div></div>
+        </div>
+      </td>
+      <td>${(c.impressoes / 1000).toFixed(1)}k</td>
+      <td>${c.ctr.toFixed(2)}%</td>
+      <td>${c.freq.toFixed(1)}x</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCharts() {
+  const d = filteredData();
+  const wpp = d.filter(c => c.tipo === 'WhatsApp').reduce((a, c) => a + c.leads, 0);
+  const form = d.filter(c => c.tipo === 'Formulário').reduce((a, c) => a + c.leads, 0);
+
+  document.getElementById('legend-canal').innerHTML = `
+    <span style="display:flex;align-items:center;gap:4px;"><span class="legend-dot" style="background:#1a2744;"></span>WhatsApp ${wpp}</span>
+    <span style="display:flex;align-items:center;gap:4px;"><span class="legend-dot" style="background:#c9973a;"></span>Formulário ${form}</span>`;
+
+  if (chartCanal) chartCanal.destroy();
+  chartCanal = new Chart(document.getElementById('chartCanal'), {
+    type: 'doughnut',
+    data: {
+      labels: ['WhatsApp', 'Formulário'],
+      datasets: [{ data: [wpp, form], backgroundColor: ['#1a2744', '#c9973a'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} leads` } } },
+      cutout: '68%'
+    }
+  });
+
+  const cplData = d.filter(c => c.cpl > 0 && c.cpl < 500).sort((a, b) => a.cpl - b.cpl);
+  const labels = cplData.map(c => `${c.tipo === 'WhatsApp' ? 'WPP' : 'Form'} ${c.nome.length > 20 ? c.nome.substring(0, 20) + '…' : c.nome}`);
+  const values = cplData.map(c => parseFloat(c.cpl.toFixed(2)));
+  const colors = cplData.map(c => c.cpl < 50 ? '#2e9e6b' : c.cpl < 120 ? '#c9973a' : '#c94a3a');
+
+  const wrapH = Math.max(cplData.length * 28 + 50, 220);
+  document.getElementById('chartCPLWrap').style.height = wrapH + 'px';
+
+  if (chartCPL) chartCPL.destroy();
+  chartCPL = new Chart(document.getElementById('chartCPL'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: colors, borderWidth: 0, borderRadius: 3 }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `R$ ${ctx.parsed.x.toFixed(2)}` } } },
+      scales: {
+        x: { ticks: { font: { size: 10 }, callback: v => 'R$' + v }, grid: { color: 'rgba(128,128,128,0.08)' } },
+        y: { ticks: { font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function renderFunil() {
+  const d = campanhas.filter(c => c.tipo !== 'Distribuição');
+  const impressoes = d.reduce((a, c) => a + c.impressoes, 0);
+  const cliques = Math.round(d.reduce((a, c) => a + (c.impressoes * c.ctr / 100), 0));
+  const leads = d.reduce((a, c) => a + c.leads, 0);
+  const oportunidades = Math.round(leads * 0.40);
+  const vendas = Math.round(oportunidades * 0.25);
+
+  const ctrVal = ((cliques / impressoes) * 100).toFixed(1);
+  const convClicLead = ((leads / cliques) * 100).toFixed(1);
+
+  const steps = [
+    { label: 'Impressões', val: impressoes.toLocaleString('pt-BR'), desc: 'Pessoas que viram o anúncio', cor: '#1a2744', rate: null },
+    { label: 'Cliques', val: cliques.toLocaleString('pt-BR'), desc: 'Pessoas que clicaram no anúncio', cor: '#2a4b8c', rate: `CTR ${ctrVal}%`, rateClass: parseFloat(ctrVal) > 0.3 ? 'rate-good' : 'rate-mid' },
+    { label: 'Leads', val: leads, desc: 'Pessoas que demonstraram interesse', cor: '#c9973a', rate: `${convClicLead}% dos cliques`, rateClass: parseFloat(convClicLead) > 15 ? 'rate-good' : 'rate-mid' },
+    { label: 'Oportunidades', val: oportunidades, desc: 'Leads qualificados pelo time comercial', cor: '#a07030', rate: '40% dos leads (estimado)', rateClass: 'rate-est' },
+    { label: 'Matrículas', val: vendas, desc: 'Alunos convertidos — estimativa de mercado', cor: '#2e9e6b', rate: '25% das oportunidades (estimado)', rateClass: 'rate-est' },
+  ];
+
+  document.getElementById('funil-steps').innerHTML = steps.map((s, i) => `
+    <div class="funil-step">
+      <div class="funil-col-left">
+        <div class="funil-node" style="background:${s.cor};">${i + 1}</div>
+        ${i < steps.length - 1 ? `<div class="funil-line" style="background:${s.cor};"></div>` : ''}
+      </div>
+      <div class="funil-content">
+        <div class="funil-step-label">${s.label}</div>
+        <div class="funil-step-val" style="color:${s.cor};">${s.val}</div>
+        <div class="funil-step-desc">${s.desc}</div>
+        ${s.rate ? `<span class="funil-rate ${s.rateClass}">${s.rate}</span>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+function renderAjuda() {
+  const termos = [
+    { t: 'Leads', d: 'Pessoas que demonstraram interesse no curso, seja pelo WhatsApp ou formulário. É o objetivo principal das campanhas.' },
+    { t: 'CPL', d: 'Custo Por Lead. Quanto você gastou para conseguir 1 lead. Quanto menor, melhor.' },
+    { t: 'CTR', d: 'Taxa de Cliques. De cada 100 impressões, quantas geraram um clique. Ex: 0,4% = 4 cliques a cada 1.000 visualizações.' },
+    { t: 'CPC', d: 'Custo Por Clique. Quanto custa cada clique no anúncio. Diferente do CPL, que mede o custo do lead.' },
+    { t: 'CPM', d: 'Custo por 1.000 impressões. Quanto você paga para 1.000 pessoas verem o anúncio.' },
+    { t: 'Impressões', d: 'Quantas vezes o anúncio foi exibido. A mesma pessoa pode gerar várias impressões.' },
+    { t: 'Alcance', d: 'Quantas pessoas únicas viram o anúncio. Se a mesma pessoa viu 3 vezes, conta 1 no alcance.' },
+    { t: 'Frequência', d: 'Quantas vezes, em média, a mesma pessoa viu o anúncio. Frequência alta pode causar fadiga no público.' },
+    { t: 'WhatsApp (WPP)', d: 'Campanha que leva a pessoa diretamente para o WhatsApp. Tende a gerar mais leads com menor CPL.' },
+    { t: 'Formulário (Form)', d: 'Campanha que abre um formulário dentro do Instagram/Facebook. A pessoa preenche sem sair da rede social.' },
+    { t: 'Distribuição', d: 'Campanha de reconhecimento de marca. Não gera leads diretos, mas aumenta o alcance e a lembrança do IOA.' },
+    { t: 'Funil', d: 'Jornada da pessoa desde ver o anúncio até se matricular. Cada etapa tem uma taxa de conversão.' },
+    { t: 'CAC', d: 'Custo de Aquisição de Cliente. Quanto foi gasto no total para conseguir 1 matrícula.' },
+    { t: 'ROAS', d: 'Retorno sobre o investimento em anúncios. Ex: ROAS 5 significa R$5 de retorno para cada R$1 investido.' },
+    { t: 'Oportunidade', d: 'Lead que foi atendido pelo comercial e está em negociação ativa.' },
+    { t: 'Conversão', d: 'Percentual de pessoas que avançaram de uma etapa para a próxima no funil.' },
+  ];
+
+  document.getElementById('ajuda-grid').innerHTML = termos.map(t => `
+    <div class="ajuda-card">
+      <div class="ajuda-term">${t.t}</div>
+      <div class="ajuda-def">${t.d}</div>
+    </div>`).join('');
+}
+
+function toggleAjuda() {
+  const body = document.getElementById('ajuda-body');
+  const arrow = document.getElementById('ajuda-arrow');
+  const open = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+  if (open) document.getElementById('ajuda').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// Nav active link on scroll
+const sections = ['visao-geral', 'campanhas', 'funil', 'ajuda'];
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const id = e.target.id;
+      document.querySelectorAll('.nav-link').forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(id => {
+  const el = document.getElementById(id);
+  if (el) observer.observe(el);
+});
+
+renderKPIs();
+renderTable();
+renderFunil();
+renderAjuda();
+setTimeout(() => renderCharts(), 80);
+</script>
+
+</body>
+</html>
